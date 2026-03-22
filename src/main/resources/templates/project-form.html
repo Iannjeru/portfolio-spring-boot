@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Add Project</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <nav>
+        <a href="/" class="nav-logo">Ian.dev</a>
+        <div class="nav-right">
+            <ul class="nav-links">
+                <li><a href="/" class="nav-btn">Home</a></li>
+                <li><a href="/about" class="nav-btn">About</a></li>
+                <li><a href="/projects" class="nav-btn">Projects</a></li>
+                <li><a href="/contact" class="nav-btn">Contact</a></li>
+            </ul>
+            <div th:replace="~{fragments/settings-menu :: settingsMenu}"></div>
+        </div>
+    </nav>
+
+    <section class="auth-section">
+        <div th:if="${error}" class="alert alert-error" th:text="${error}"></div>
+        <div class="auth-card" style="max-width:560px;">
+            <h2 class="auth-title">Add New <span>Project</span></h2>
+            <p class="auth-subtitle">Fill in all fields before saving</p>
+
+            <form th:action="@{/projects/save}"
+                  th:object="${project}" method="post">
+
+                <div class="form-group">
+                    <label>Project Title</label>
+                    <input type="text" th:field="*{title}"
+                           placeholder="Enter project title"
+                           required minlength="3"/>
+                </div>
+
+                <div class="form-group">
+                    <label>Description</label>
+                    <input type="text" th:field="*{description}"
+                           placeholder="Enter description"
+                           required minlength="10"/>
+                </div>
+
+                <div class="form-group">
+                    <label>Technologies Used</label>
+                    <input type="text" th:field="*{technology}"
+                           placeholder="e.g Java, Spring Boot"
+                           required minlength="2"/>
+                </div>
+
+                <button type="submit" class="auth-btn">Save Project</button>
+            </form>
+
+            <p class="auth-switch">
+                <a href="/projects">Cancel — go back to projects</a>
+            </p>
+        </div>
+    </section>
+
+    <script>
+    function toggleSettings() {
+        const dropdown = document.getElementById('settingsDropdown');
+        dropdown.classList.toggle('open');
+    }
+    document.addEventListener('click', function(e) {
+        const toggle = document.querySelector('.settings-toggle');
+        if (toggle && !toggle.contains(e.target)) {
+            document.getElementById('settingsDropdown').classList.remove('open');
+        }
+    });
+   function toggleTheme() {
+    const body = document.body;
+    const toggle = document.getElementById('themeToggle');
+    const label = document.getElementById('themeLabel');
+    body.classList.toggle('light-mode');
+    const isLight = body.classList.contains('light-mode');
+    toggle.classList.toggle('active', isLight);
+    label.textContent = isLight ? 'Switch to dark mode' : 'Switch to light mode';
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+}
+    const savedTheme = localStorage.getItem('theme');
+if (savedTheme === 'light') {
+    document.body.classList.add('light-mode');
+    const toggle = document.getElementById('themeToggle');
+    const label = document.getElementById('themeLabel');
+    if (toggle) toggle.classList.add('active');
+    if (label) label.textContent = 'Dark mode';
+}
+    </script>
+</body>
+</html>

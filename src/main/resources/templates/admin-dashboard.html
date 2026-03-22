@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+    <nav>
+        <a href="/" class="nav-logo">Ian.dev</a>
+        <div class="nav-right">
+            <ul class="nav-links">
+                <li><a href="/projects" class="nav-btn">Projects</a></li>
+                <li><a href="/admin/dashboard" class="nav-btn">Dashboard</a></li>
+            </ul>
+            <div th:replace="~{fragments/settings-menu :: settingsMenu}"></div>
+        </div>
+    </nav>
+
+    <section class="admin-section">
+        <h2 class="section-title">Admin <span>Dashboard</span></h2>
+        <p class="section-subtitle">Manage users, roles and activity</p>
+
+        <div class="admin-stats">
+            <div class="stat-card">
+                <p class="stat-number" th:text="${projectCount}">0</p>
+                <p class="stat-label">Projects</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-number"
+                   th:text="${#lists.size(users)}">0</p>
+                <p class="stat-label">Users</p>
+            </div>
+            <div class="stat-card">
+                <p class="stat-number" th:text="${totalLogs}">0</p>
+                <p class="stat-label">Total Logs</p>
+            </div>
+        </div>
+
+        <h3 class="admin-heading">User Management & Rights</h3>
+        <div class="admin-table-wrap">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Status</th>
+                        <th>Change Role</th>
+                        <th>Change Status</th>
+                        <th>Reset Password</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="user : ${users}">
+                        <td th:text="${user.id}"></td>
+                        <td th:text="${user.username}"></td>
+                        <td>
+                            <span class="role-badge"
+                                  th:text="${user.role}"></span>
+                        </td>
+                        <td>
+                            <span th:class="${user.status == 'ACTIVE'} ?
+                                  'status-active' : 'status-inactive'"
+                                  th:text="${user.status}"></span>
+                        </td>
+                        <td>
+                            <form th:action="@{/admin/update-role/{id}
+                                  (id=${user.id})}" method="post"
+                                  style="display:flex;gap:6px;">
+                                <select name="role" class="admin-select">
+                                    <option value="ROLE_USER"
+                                        th:selected="${user.role == 'ROLE_USER'}">
+                                        User
+                                    </option>
+                                    <option value="ROLE_ADMIN"
+                                        th:selected="${user.role == 'ROLE_ADMIN'}">
+                                        Admin
+                                    </option>
+                                </select>
+                                <button type="submit"
+                                        class="reset-btn">Save</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form th:action="@{/admin/update-status/{id}
+                                  (id=${user.id})}" method="post"
+                                  style="display:flex;gap:6px;">
+                                <select name="status" class="admin-select">
+                                    <option value="ACTIVE"
+                                        th:selected="${user.status == 'ACTIVE'}">
+                                        Active
+                                    </option>
+                                    <option value="SUSPENDED"
+                                        th:selected="${user.status == 'SUSPENDED'}">
+                                        Suspended
+                                    </option>
+                                </select>
+                                <button type="submit"
+                                        class="reset-btn">Save</button>
+                            </form>
+                        </td>
+                        <td>
+                            <form th:action="@{/admin/reset-password/{id}
+                                  (id=${user.id})}" method="post"
+                                  style="display:flex;gap:6px;">
+                                <input type="password" name="newPassword"
+                                       placeholder="New password"
+                                       class="reset-input"/>
+                                <button type="submit"
+                                        class="reset-btn">Reset</button>
+                            </form>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div style="display:flex;justify-content:space-between;
+                    align-items:center;margin:40px 0 16px;">
+            <h3 class="admin-heading" style="margin:0;">Audit Trail</h3>
+            <div style="display:flex;gap:12px;align-items:center;">
+                <form th:action="@{/admin/dashboard}" method="get"
+                      style="display:flex;gap:8px;align-items:center;">
+                    <label style="font-size:13px;
+                                  color:rgba(255,255,255,0.5);">
+                        Filter by date:
+                    </label>
+                    <input type="date" name="date" class="reset-input"
+                           th:value="${selectedDate}"
+                           style="width:160px !important;cursor:pointer;"/>
+                    <button type="submit" class="reset-btn">Search</button>
+                    <a href="/admin/dashboard"
+                       class="reset-btn"
+                       style="text-decoration:none;">Clear</a>
+                </form>
+                <form th:action="@{/admin/clear-logs}" method="post">
+                    <button type="submit" class="delete-btn"
+                            onclick="return confirm(
+                            'Are you sure you want to clear all logs?')">
+                        Clear All Logs
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div th:if="${logs.empty}" style="padding:24px;
+             text-align:center;color:rgba(255,255,255,0.4);
+             font-size:14px;">
+            No logs found for the selected date.
+        </div>
+
+        <div class="admin-table-wrap" th:unless="${logs.empty}">
+            <table class="admin-table">
+                <thead>
+                    <tr>
+                        <th>Time</th>
+                        <th>User</th>
+                        <th>Action</th>
+                        <th>Details</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr th:each="log : ${logs}">
+                        <td th:text="${#temporals.format(
+                              log.timestamp,
+                              'dd MMM yyyy HH:mm')}"></td>
+                        <td th:text="${log.username}"></td>
+                        <td>
+                            <span class="action-badge"
+                                  th:text="${log.action}"></span>
+                        </td>
+                        <td th:text="${log.details}"></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <script>
+    function toggleSettings() {
+        const dropdown = document.getElementById('settingsDropdown');
+        dropdown.classList.toggle('open');
+    }
+    document.addEventListener('click', function(e) {
+        const toggle = document.querySelector('.settings-toggle');
+        if (toggle && !toggle.contains(e.target)) {
+            document.getElementById('settingsDropdown').classList.remove('open');
+        }
+    });
+   function toggleTheme() {
+    const body = document.body;
+    const toggle = document.getElementById('themeToggle');
+    const label = document.getElementById('themeLabel');
+    body.classList.toggle('light-mode');
+    const isLight = body.classList.contains('light-mode');
+    toggle.classList.toggle('active', isLight);
+    label.textContent = isLight ? 'Switch to dark mode' : 'Switch to light mode';
+    localStorage.setItem('theme', isLight ? 'light' : 'dark');
+}
+    const savedTheme = localStorage.getItem('theme');
+    if (savedTheme === 'light') {
+        document.body.classList.add('light-mode');
+        const toggle = document.getElementById('themeToggle');
+        const label = document.getElementById('themeLabel');
+        if (toggle) toggle.classList.add('active');
+        if (label) label.textContent = 'Dark mode';
+    }
+    </script>
+</body>
+</html>

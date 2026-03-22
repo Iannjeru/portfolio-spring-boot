@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Login | Ian Njeru</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+
+   <nav>
+    <a href="/" class="nav-logo">Ian.dev</a>
+    <ul class="nav-links">
+        <li><a href="/" class="nav-btn">Home</a></li>
+        <li><a href="/projects" class="nav-btn">Projects</a></li>
+        <li><a href="/contact" class="nav-btn">Contact</a></li>
+    </ul>
+</nav>
+
+    <section class="auth-section">
+        <div class="auth-card">
+            <h2 class="auth-title">Welcome <span>Back</span></h2>
+            <p class="auth-subtitle">Login to view my projects</p>
+
+            <div th:if="${param.error}" class="alert alert-error">
+                Invalid username or password.
+            </div>
+
+            <div th:if="${param.registered}" class="alert alert-success">
+                Account created! Please login.
+            </div>
+
+            <form th:action="@{/login}" method="post">
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" name="username" placeholder="Enter your username" required/>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="Enter your password" required/>
+                </div>
+                <button type="submit" class="auth-btn">Login</button>
+            </form>
+
+            <p class="auth-switch">
+                Don't have an account? <a href="/register">Register here</a>
+            </p>
+        </div>
+    </section>
+
+</body>
+</html>
